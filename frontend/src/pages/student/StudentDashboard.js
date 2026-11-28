@@ -110,7 +110,7 @@ const styles = {
     boxStyled: {
         backgroundColor: (theme) =>
             theme.palette.mode === 'light'
-                ? theme.palette.grey[100]
+                ? '#f4f7fb'
                 : theme.palette.grey[900],
         flexGrow: 1,
         height: '100vh',

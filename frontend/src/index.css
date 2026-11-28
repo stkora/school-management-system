@@ -13,8 +13,10 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #f7f7fb;
-  color: #242238;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(79, 70, 229, 0.045), transparent 22rem),
+    #f4f7fb;
+  color: #172033;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -56,16 +58,33 @@ select:focus-visible {
 }
 
 .MuiListItemButton-root {
-  transition: background-color 160ms ease, color 160ms ease, border-radius 160ms ease;
+  width: calc(100% - 20px) !important;
+  min-height: 46px;
+  margin: 3px 10px !important;
+  border-radius: 12px !important;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .MuiListItemButton-root:hover {
-  border-radius: 10px;
-  background-color: #f2edfc;
+  background: #eef2ff !important;
+  transform: translateX(2px);
 }
 
-.MuiListItemButton-root:hover .MuiListItemText-primary {
-  color: #6941c6;
+.MuiListItemButton-root:hover .MuiListItemText-primary,
+.MuiListItemButton-root.Mui-selected .MuiListItemText-primary {
+  color: #4f46e5;
+}
+
+.MuiPaper-root {
+  border-color: rgba(23, 32, 51, 0.08);
+}
+
+.MuiButton-contained {
+  box-shadow: none;
+}
+
+.MuiButton-contained:hover {
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.18);
 }
 
 ::-webkit-scrollbar {

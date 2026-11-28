@@ -131,7 +131,7 @@ const LoginPage = ({ role }) => {
                     position: 'relative',
                     isolation: 'isolate',
                     minHeight: '100vh',
-                    background: 'linear-gradient(135deg, #f5f3fa, #efecf8)',
+                    background: 'linear-gradient(135deg, #f8fafc, #eef2ff)',
                 }}
             >
                 <AnimatedSchoolScene />

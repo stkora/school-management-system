@@ -75,8 +75,8 @@ const StyledPage = styled.main`
     overflow: hidden;
     padding: clamp(2rem, 7vw, 6rem) 0;
     background:
-        radial-gradient(circle at 82% 18%, rgba(196, 181, 253, 0.32), transparent 28rem),
-        linear-gradient(135deg, #f8f7ff 0%, #f5f3fc 52%, #eef2ff 100%);
+        radial-gradient(circle at 82% 18%, rgba(99, 102, 241, 0.16), transparent 28rem),
+        linear-gradient(135deg, #fbfcff 0%, #f6f8fc 52%, #eef3ff 100%);
 
     & > .MuiContainer-root {
         position: relative;
@@ -95,10 +95,10 @@ const Eyebrow = styled.span`
     align-items: center;
     margin-bottom: 1.25rem;
     padding: 0.5rem 0.85rem;
-    border: 1px solid rgba(127, 86, 218, 0.18);
+    border: 1px solid rgba(79, 70, 229, 0.14);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.72);
-    color: #6941c6;
+    color: #4f46e5;
     font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.08em;

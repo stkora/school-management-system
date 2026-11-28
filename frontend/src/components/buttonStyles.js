@@ -61,15 +61,15 @@ export const PurpleButton = styled(Button)`
 
 export const LightPurpleButton = styled(Button)`
   && {
-    background-color: #7f56da;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
     color: #fff;
-    border-radius: 10px;
-    font-weight: 650;
+    border-radius: 12px;
+    font-weight: 700;
     transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
     transform-style: preserve-3d;
     &:hover {
-      background-color: #7a1ccb;
-      box-shadow: 0 8px 18px rgba(88, 52, 164, 0.22);
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.24);
       transform: perspective(600px) rotateX(2deg) translateY(-2px);
     }
     @media (prefers-reduced-motion: reduce) {

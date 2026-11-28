@@ -44,6 +44,12 @@ const StudentHomePage = () => {
     return (
         <>
             <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+                <PageHeader>
+                    <div>
+                        <p>Student workspace</p>
+                        <h1>Your learning dashboard</h1>
+                    </div>
+                </PageHeader>
                 <Grid container spacing={3}>
                     <Grid item xs={12} md={3} lg={3}>
                         <StyledPaper>
@@ -92,9 +98,9 @@ const StudentHomePage = () => {
                         </ChartContainer>
                     </Grid>
                     <Grid item xs={12}>
-                        <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
+                        <NoticeCard>
                             <SeeNotice />
-                        </Paper>
+                        </NoticeCard>
                     </Grid>
                 </Grid>
             </Container>
@@ -103,32 +109,89 @@ const StudentHomePage = () => {
 }
 
 const ChartContainer = styled.div`
-  padding: 2px;
+  width: 100%;
+  padding: 14px;
   display: flex;
   flex-direction: column;
   height: 240px;
   justify-content: center;
   align-items: center;
   text-align: center;
+  border: 1px solid rgba(23, 32, 51, 0.07);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(23, 32, 51, 0.06);
 `;
 
 const StyledPaper = styled(Paper)`
-  padding: 16px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  height: 200px;
-  justify-content: space-between;
-  align-items: center;
-  text-align: center;
+  height: 190px;
+  justify-content: center;
+  align-items: flex-start;
+  border: 1px solid rgba(23, 32, 51, 0.07);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 0%, #fafbff 100%);
+  box-shadow: 0 10px 30px rgba(23, 32, 51, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(23, 32, 51, 0.1);
+  }
+
+  img {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 14px;
+  }
 `;
 
 const Title = styled.p`
-  font-size: 1.25rem;
+  margin: 0 0 4px;
+  color: #697386;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 `;
 
 const Data = styled(CountUp)`
-  font-size: calc(1.3rem + .6vw);
-  color: green;
+  color: #172033;
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+`;
+
+const PageHeader = styled.header`
+  margin-bottom: 22px;
+
+  p {
+    margin: 0 0 4px;
+    color: #4f46e5;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    color: #172033;
+    font-size: clamp(1.7rem, 4vw, 2.35rem);
+    letter-spacing: -0.04em;
+  }
+`;
+
+const NoticeCard = styled(Paper)`
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid rgba(23, 32, 51, 0.07);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(23, 32, 51, 0.06);
 `;
 
 

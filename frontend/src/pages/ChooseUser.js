@@ -145,8 +145,8 @@ const StyledContainer = styled.div`
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(circle at 12% 12%, rgba(162, 132, 229, 0.4), transparent 25rem),
-    linear-gradient(135deg, #211735 0%, #30204f 50%, #241b4f 100%);
+    radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.38), transparent 25rem),
+    linear-gradient(135deg, #111827 0%, #1e293b 55%, #172554 100%);
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;

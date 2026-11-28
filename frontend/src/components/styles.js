@@ -32,9 +32,11 @@ export const StyledTableRow = styled(TableRow)(({ theme }) => ({
 export const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== 'open',
 })(({ theme, open }) => ({
-    background: 'linear-gradient(115deg, #30204f 0%, #593798 58%, #7656c7 100%)',
-    boxShadow: '0 8px 26px rgba(35, 25, 61, 0.16)',
-    color: theme.palette.common.white,
+    background: 'rgba(255, 255, 255, 0.92)',
+    backdropFilter: 'blur(18px)',
+    borderBottom: '1px solid rgba(23, 32, 51, 0.08)',
+    boxShadow: '0 4px 18px rgba(23, 32, 51, 0.04)',
+    color: '#172033',
     zIndex: theme.zIndex.drawer + 1,
     transition: theme.transitions.create(['width', 'margin'], {
         easing: theme.transitions.easing.sharp,
@@ -58,9 +60,9 @@ export const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 
             position: 'relative',
             whiteSpace: 'nowrap',
             width: drawerWidth,
-            borderRight: '1px solid rgba(49, 39, 78, 0.08)',
-            background: '#fff',
-            boxShadow: '8px 0 24px rgba(35, 25, 61, 0.04)',
+            borderRight: '1px solid rgba(23, 32, 51, 0.08)',
+            background: 'rgba(255, 255, 255, 0.98)',
+            boxShadow: '8px 0 30px rgba(23, 32, 51, 0.035)',
             transition: theme.transitions.create('width', {
                 easing: theme.transitions.easing.sharp,
                 duration: theme.transitions.duration.enteringScreen,
