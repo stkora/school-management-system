@@ -13,6 +13,7 @@ import {
     Typography,
 } from '@mui/material';
 import axios from 'axios';
+import { API_BASE_URL } from '../config/api';
 import styled from 'styled-components';
 import { registerUser } from '../redux/userRelated/userHandle';
 import { underControl } from '../redux/userRelated/userSlice';
@@ -38,7 +39,7 @@ const PortalRegisterPage = () => {
         dispatch(underControl());
         let active = true;
 
-        axios.get(`${process.env.REACT_APP_BASE_URL}/Schools`)
+        axios.get(`${API_BASE_URL}/Schools`)
             .then(({ data }) => {
                 if (active) setSchools(data);
             })
@@ -70,7 +71,7 @@ const PortalRegisterPage = () => {
         setClasses([]);
         setClassId('');
 
-        axios.get(`${process.env.REACT_APP_BASE_URL}/SclassList/${school}`)
+        axios.get(`${API_BASE_URL}/SclassList/${school}`)
             .then(({ data }) => {
                 if (active) setClasses(Array.isArray(data) ? data : []);
             })

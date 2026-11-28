@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: school-management-system
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
