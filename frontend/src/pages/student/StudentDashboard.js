@@ -21,6 +21,10 @@ import StudentComplain from './StudentComplain';
 import Logout from '../Logout'
 import AccountMenu from '../../components/AccountMenu';
 import { AppBar, Drawer } from '../../components/styles';
+import TimetablePage from '../modules/TimetablePage';
+import AssignmentsPage from '../modules/AssignmentsPage';
+import FeesPage from '../modules/FeesPage';
+import ExamsAndReportCardPage from '../modules/ExamsAndReportCardPage';
 
 const StudentDashboard = () => {
     const [open, setOpen] = useState(true);
@@ -93,6 +97,10 @@ const StudentDashboard = () => {
                         <Route path="/Student/profile" element={<StudentProfile />} />
 
                         <Route path="/Student/subjects" element={<StudentSubjects />} />
+                        <Route path="/Student/timetable" element={<TimetablePage role="Student" />} />
+                        <Route path="/Student/assignments" element={<AssignmentsPage role="Student" />} />
+                        <Route path="/Student/exams" element={<ExamsAndReportCardPage role="Student" />} />
+                        <Route path="/Student/fees" element={<FeesPage role="Student" />} />
                         <Route path="/Student/attendance" element={<ViewStdAttendance />} />
                         <Route path="/Student/complain" element={<StudentComplain />} />
 

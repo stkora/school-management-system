@@ -75,11 +75,26 @@ cd backend
 npm install
 ```
 
-Create a Firebase project, enable **Authentication → Email/Password**, create a
-Cloud Firestore database, and create a private Firebase Admin SDK service-account
-credential. Configure the credential through `GOOGLE_APPLICATION_CREDENTIALS` or
-`FIREBASE_SERVICE_ACCOUNT_JSON` in `backend/.env`; never commit the credential.
-The Firebase web-app configuration is in `frontend/src/config/firebase.js`.
+For the Firebase project `school-management-system-9a775`, complete these steps
+in the [Firebase Console](https://console.firebase.google.com/project/school-management-system-9a775):
+
+1. In **Authentication → Sign-in method**, enable **Email/Password**. See the
+   [Firebase password authentication guide](https://firebase.google.com/docs/auth/web/password-auth).
+2. In **Firestore Database**, create a database and choose its location. See
+   [Get started with Cloud Firestore](https://firebase.google.com/docs/firestore/quickstart).
+3. If using Realtime Database, create/verify the database at the URL below. The
+   app initializes it, but school records continue to use Firestore. See
+   [Realtime Database web setup](https://firebase.google.com/docs/database/web/start).
+4. Configure private Admin SDK credentials for the backend. On a local
+   development machine, download a service-account JSON from
+   **Project settings → Service accounts → Generate new private key**, store it
+   outside the repository, and set `GOOGLE_APPLICATION_CREDENTIALS` to its path.
+   The Admin SDK's
+   [credential setup guide](https://firebase.google.com/docs/admin/setup) also
+   documents Application Default Credentials. Never commit or share the key.
+
+The public Firebase web-app settings are already configured in
+`frontend/src/config/firebase.js` and `frontend/.env.example`.
 
 Create `backend/.env` with:
 

@@ -1,93 +1,185 @@
-import { Container, Grid, Paper } from '@mui/material'
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { Box, Button, Chip, Container, Grid, Paper, Stack, Typography } from '@mui/material';
+import CountUp from 'react-countup';
+import styled from 'styled-components';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+
 import SeeNotice from '../../components/SeeNotice';
 import Students from "../../assets/img1.png";
 import Classes from "../../assets/img2.png";
 import Teachers from "../../assets/img3.png";
 import Fees from "../../assets/img4.png";
-import styled from 'styled-components';
-import CountUp from 'react-countup';
-import { useDispatch, useSelector } from 'react-redux';
-import { useEffect } from 'react';
 import { getAllSclasses } from '../../redux/sclassRelated/sclassHandle';
 import { getAllStudents } from '../../redux/studentRelated/studentHandle';
 import { getAllTeachers } from '../../redux/teacherRelated/teacherHandle';
+import apiClient from '../../config/apiClient';
 
 const AdminHomePage = () => {
     const dispatch = useDispatch();
     const { studentsList } = useSelector((state) => state.student);
     const { sclassesList } = useSelector((state) => state.sclass);
     const { teachersList } = useSelector((state) => state.teacher);
+    const { currentUser } = useSelector((state) => state.user);
 
-    const { currentUser } = useSelector(state => state.user)
+    const adminID = currentUser._id;
 
-    const adminID = currentUser._id
+    const [ops, setOps] = useState({
+        totalCollected: 0,
+        totalPending: 0,
+        overdueCount: 0,
+        assignmentsCount: 0,
+        examsCount: 0,
+        timetableCount: 0,
+    });
 
     useEffect(() => {
         dispatch(getAllStudents(adminID));
         dispatch(getAllSclasses(adminID, "Sclass"));
         dispatch(getAllTeachers(adminID));
+
+        Promise.all([
+            apiClient.get(`/FeeList/${adminID}`).catch(() => ({ data: {} })),
+            apiClient.get(`/AssignmentList/${adminID}`).catch(() => ({ data: [] })),
+            apiClient.get(`/ExamList/${adminID}`).catch(() => ({ data: [] })),
+            apiClient.get(`/TimetableList/${adminID}`).catch(() => ({ data: [] })),
+        ]).then(([feeRes, assignRes, examRes, ttRes]) => {
+            const feeSummary = feeRes.data?.summary || {};
+            setOps({
+                totalCollected: Number(feeSummary.totalCollected || 0),
+                totalPending: Number(feeSummary.totalPending || 0),
+                overdueCount: Number(feeSummary.overdueCount || 0),
+                assignmentsCount: Array.isArray(assignRes.data) ? assignRes.data.length : 0,
+                examsCount: Array.isArray(examRes.data) ? examRes.data.length : 0,
+                timetableCount: Array.isArray(ttRes.data) ? ttRes.data.length : 0,
+            });
+        });
     }, [adminID, dispatch]);
 
-    const numberOfStudents = studentsList && studentsList.length;
-    const numberOfClasses = sclassesList && sclassesList.length;
-    const numberOfTeachers = teachersList && teachersList.length;
+    const numberOfStudents = Array.isArray(studentsList) ? studentsList.length : 0;
+    const numberOfClasses = Array.isArray(sclassesList) ? sclassesList.length : 0;
+    const numberOfTeachers = Array.isArray(teachersList) ? teachersList.length : 0;
 
     return (
-        <>
-            <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-                <PageHeader>
-                    <div>
-                        <p>School overview</p>
-                        <h1>Good to see you, Admin</h1>
-                    </div>
-                </PageHeader>
-                <Grid container spacing={3}>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Students} alt="Students" />
-                            <Title>
-                                Total Students
-                            </Title>
-                            <Data start={0} end={numberOfStudents} duration={2.5} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Classes} alt="Classes" />
-                            <Title>
-                                Total Classes
-                            </Title>
-                            <Data start={0} end={numberOfClasses} duration={5} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Teachers} alt="Teachers" />
-                            <Title>
-                                Total Teachers
-                            </Title>
-                            <Data start={0} end={numberOfTeachers} duration={2.5} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Fees} alt="Fees" />
-                            <Title>
-                                Fees Collection
-                            </Title>
-                            <Data start={0} end={23000} duration={2.5} prefix="$" />                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={12} lg={12}>
-                        <NoticeCard>
-                            <SeeNotice />
-                        </NoticeCard>
-                    </Grid>
+        <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+            <PageHeader>
+                <div>
+                    <p>{currentUser?.schoolName || 'School overview'}</p>
+                    <h1>Good to see you, {currentUser?.name || 'Admin'}</h1>
+                </div>
+                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                    <Button component={Link} to="/Admin/timetable" variant="outlined" startIcon={<CalendarMonthOutlinedIcon />} size="small">
+                        Timetable
+                    </Button>
+                    <Button component={Link} to="/Admin/fees" variant="outlined" startIcon={<PaymentsOutlinedIcon />} size="small">
+                        Fees
+                    </Button>
+                    <Button component={Link} to="/Admin/exams" variant="contained" startIcon={<AssessmentOutlinedIcon />} size="small">
+                        Exams & Grades
+                    </Button>
+                </Stack>
+            </PageHeader>
+
+            <Grid container spacing={3}>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Admin/students">
+                        <img src={Students} alt="Students" />
+                        <Title>Total Students</Title>
+                        <Data start={0} end={numberOfStudents} duration={1.8} />
+                    </StyledPaper>
                 </Grid>
-            </Container>
-        </>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Admin/classes">
+                        <img src={Classes} alt="Classes" />
+                        <Title>Total Classes</Title>
+                        <Data start={0} end={numberOfClasses} duration={1.8} />
+                    </StyledPaper>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Admin/teachers">
+                        <img src={Teachers} alt="Teachers" />
+                        <Title>Total Teachers</Title>
+                        <Data start={0} end={numberOfTeachers} duration={1.8} />
+                    </StyledPaper>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Admin/fees">
+                        <img src={Fees} alt="Fees" />
+                        <Title>Fees Collected</Title>
+                        <Data start={0} end={ops.totalCollected} duration={1.8} prefix="$" />
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
+                            ${ops.totalPending.toLocaleString()} pending
+                        </Typography>
+                    </StyledPaper>
+                </Grid>
+
+                <Grid item xs={12}>
+                    <Paper sx={{ p: 2.5 }}>
+                        <Stack direction={{ xs: 'column', md: 'row' }} alignItems={{ md: 'center' }} justifyContent="space-between" spacing={2}>
+                            <Box>
+                                <Typography variant="subtitle1" fontWeight={700}>
+                                    Academic Operations Snapshot
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    Live counts across schedules, coursework, examinations, and billing.
+                                </Typography>
+                            </Box>
+                            <Stack direction="row" flexWrap="wrap" gap={1}>
+                                <Chip
+                                    component={Link}
+                                    to="/Admin/timetable"
+                                    clickable
+                                    icon={<CalendarMonthOutlinedIcon />}
+                                    label={`${ops.timetableCount} Timetable Periods`}
+                                    color="primary"
+                                    variant="outlined"
+                                />
+                                <Chip
+                                    component={Link}
+                                    to="/Admin/assignments"
+                                    clickable
+                                    icon={<AssignmentTurnedInOutlinedIcon />}
+                                    label={`${ops.assignmentsCount} Assignments`}
+                                    color="secondary"
+                                    variant="outlined"
+                                />
+                                <Chip
+                                    component={Link}
+                                    to="/Admin/exams"
+                                    clickable
+                                    icon={<AssessmentOutlinedIcon />}
+                                    label={`${ops.examsCount} Scheduled Exams`}
+                                    color="success"
+                                    variant="outlined"
+                                />
+                                <Chip
+                                    component={Link}
+                                    to="/Admin/fees"
+                                    clickable
+                                    icon={<AddCircleOutlineIcon />}
+                                    label={`${ops.overdueCount} Overdue Invoices`}
+                                    color={ops.overdueCount > 0 ? 'error' : 'default'}
+                                    variant="outlined"
+                                />
+                            </Stack>
+                        </Stack>
+                    </Paper>
+                </Grid>
+
+                <Grid item xs={12}>
+                    <NoticeCard>
+                        <SeeNotice />
+                    </NoticeCard>
+                </Grid>
+            </Grid>
+        </Container>
     );
 };
-
 
 const StyledPaper = styled(Paper)`
   padding: 20px;
@@ -132,6 +224,8 @@ const Data = styled(CountUp)`
 
 const PageHeader = styled.header`
   display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 22px;
@@ -163,4 +257,4 @@ const NoticeCard = styled(Paper)`
   box-shadow: 0 10px 30px rgba(23, 32, 51, 0.06);
 `;
 
-export default AdminHomePage
+export default AdminHomePage;

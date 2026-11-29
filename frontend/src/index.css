@@ -215,3 +215,22 @@ select:focus-visible {
     transform: none;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print,
+  header.MuiAppBar-root,
+  div.MuiDrawer-root {
+    display: none !important;
+  }
+
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

@@ -3,7 +3,7 @@ const Subject = require('../models/subjectSchema.js');
 const Admin = require('../models/adminSchema.js');
 const Sclass = require('../models/sclassSchema.js');
 const { auth } = require('../services/firebase');
-const { getUserProfile, saveUserProfile } = require('../services/user-profile');
+const { deleteManagedUser, getUserProfile, saveUserProfile } = require('../services/user-profile');
 
 const teacherRegister = async (req, res) => {
     const { name, email, school, teachSubject, teachSclass } = req.body || {};
@@ -225,63 +225,59 @@ const updateTeacherSubject = async (req, res) => {
 
 const deleteTeacher = async (req, res) => {
     try {
-        const deletedTeacher = await Teacher.findByIdAndDelete(req.params.id);
-        if (!deletedTeacher) {
+        const teacher = await Teacher.findById(req.params.id);
+        if (!teacher) {
             return res.status(404).send({ message: 'Teacher not found' });
         }
+        await deleteManagedUser(teacher.authUid);
+        const deletedTeacher = await Teacher.findByIdAndDelete(req.params.id);
         await Subject.updateOne({ teacher: deletedTeacher._id }, { $unset: { teacher: true } });
 
-        res.send(deletedTeacher);
+        return res.send(deletedTeacher);
     } catch (error) {
-        res.status(500).json(error);
+        return res.status(500).send({ message: 'Unable to delete teacher' });
     }
 };
 
 const deleteTeachers = async (req, res) => {
     try {
         const teachers = await Teacher.find({ school: req.params.id });
+        if (teachers.length === 0) {
+            return res.send({ message: "No teachers found to delete" });
+        }
+        await Promise.all(teachers.map((teacher) => deleteManagedUser(teacher.authUid)));
         const teacherIds = teachers.map((teacher) => teacher._id);
         const deletionResult = await Teacher.deleteMany({ school: req.params.id });
-
-        const deletedCount = deletionResult.deletedCount || 0;
-
-        if (deletedCount === 0) {
-            res.send({ message: "No teachers found to delete" });
-            return;
-        }
 
         await Subject.updateMany(
             { teacher: { $in: teacherIds } },
             { $unset: { teacher: true } }
         );
 
-        res.send(deletionResult);
+        return res.send(deletionResult);
     } catch (error) {
-        res.status(500).json(error);
+        return res.status(500).send({ message: 'Unable to delete teachers' });
     }
 };
 
 const deleteTeachersByClass = async (req, res) => {
     try {
         const teachers = await Teacher.find({ teachSclass: req.params.id });
+        if (teachers.length === 0) {
+            return res.send({ message: "No teachers found to delete" });
+        }
+        await Promise.all(teachers.map((teacher) => deleteManagedUser(teacher.authUid)));
         const teacherIds = teachers.map((teacher) => teacher._id);
         const deletionResult = await Teacher.deleteMany({ teachSclass: req.params.id });
-
-        const deletedCount = deletionResult.deletedCount || 0;
-
-        if (deletedCount === 0) {
-            res.send({ message: "No teachers found to delete" });
-            return;
-        }
 
         await Subject.updateMany(
             { teacher: { $in: teacherIds } },
             { $unset: { teacher: true } }
         );
 
-        res.send(deletionResult);
+        return res.send(deletionResult);
     } catch (error) {
-        res.status(500).json(error);
+        return res.status(500).send({ message: 'Unable to delete class teachers' });
     }
 };
 

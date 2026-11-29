@@ -31,15 +31,17 @@ const ShowSubjects = () => {
     const [message, setMessage] = useState("");
 
     const deleteHandler = (deleteID, address) => {
-        console.log(deleteID);
-        console.log(address);
-        setMessage("Sorry the delete function has been disabled for now.")
-        setShowPopup(true)
-
-        // dispatch(deleteUser(deleteID, address))
-        //     .then(() => {
-        //         dispatch(getSubjectList(currentUser._id, "AllSubjects"));
-        //     })
+        if (!window.confirm(`Delete ${address === "Subjects" ? "all subjects in this school" : "this subject"}?`)) {
+            return;
+        }
+        dispatch(deleteUser(deleteID, address)).then((result) => {
+            if (!result) {
+                setMessage("Unable to delete the selected subject.");
+                setShowPopup(true);
+                return;
+            }
+            dispatch(getSubjectList(currentUser._id, "AllSubjects"));
+        });
     }
 
     const subjectColumns = [

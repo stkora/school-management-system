@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from 'react-redux';
-import { onAuthStateChanged } from 'firebase/auth';
-import { CircularProgress } from '@mui/material';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { CircularProgress, ThemeProvider } from '@mui/material';
+import theme from './theme';
 import { auth } from './config/firebase';
 import apiClient from './config/apiClient';
 import { authLogout, authSuccess } from './redux/userRelated/userSlice';
@@ -32,7 +33,8 @@ const App = () => {
         const { data } = await apiClient.get('/Auth/Profile');
         dispatch(authSuccess(data));
       } catch {
-        dispatch(authLogout());
+          await signOut(auth);
+          dispatch(authLogout());
       } finally {
         setAuthReady(true);
       }
@@ -46,7 +48,8 @@ const App = () => {
   }
 
   return (
-    <Router>
+    <ThemeProvider theme={theme}>
+      <Router>
       {currentRole === null &&
         <Routes>
           <Route path="/" element={<Homepage />} />
@@ -80,7 +83,8 @@ const App = () => {
           <TeacherDashboard />
         </>
       }
-    </Router>
+      </Router>
+    </ThemeProvider>
   )
 }
 

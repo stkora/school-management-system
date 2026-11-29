@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from "react-router-dom";
 import {
@@ -11,6 +11,7 @@ import { deleteUser } from '../../../redux/userRelated/userHandle';
 import TableTemplate from '../../../components/TableTemplate';
 import { GreenButton } from '../../../components/buttonStyles';
 import SpeedDialTemplate from '../../../components/SpeedDialTemplate';
+import Popup from '../../../components/Popup';
 
 const ShowNotices = () => {
 
@@ -18,6 +19,8 @@ const ShowNotices = () => {
     const dispatch = useDispatch();
     const { noticesList, loading, error, response } = useSelector((state) => state.notice);
     const { currentUser } = useSelector(state => state.user)
+    const [showPopup, setShowPopup] = useState(false);
+    const [message, setMessage] = useState('');
 
     useEffect(() => {
         dispatch(getAllNotices(currentUser._id, "Notice"));
@@ -28,10 +31,17 @@ const ShowNotices = () => {
     }
 
     const deleteHandler = (deleteID, address) => {
-        dispatch(deleteUser(deleteID, address))
-            .then(() => {
-                dispatch(getAllNotices(currentUser._id, "Notice"));
-            })
+        if (!window.confirm(`Delete ${address === "Notices" ? "all notices in this school" : "this notice"}?`)) {
+            return;
+        }
+        dispatch(deleteUser(deleteID, address)).then((result) => {
+            if (!result) {
+                setMessage('Unable to delete the selected notice.');
+                setShowPopup(true);
+                return;
+            }
+            dispatch(getAllNotices(currentUser._id, "Notice"));
+        });
     }
 
     const noticeColumns = [
@@ -95,6 +105,7 @@ const ShowNotices = () => {
                     }
                 </>
             }
+            <Popup message={message} setShowPopup={setShowPopup} showPopup={showPopup} />
         </>
     );
 };

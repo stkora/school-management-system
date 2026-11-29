@@ -8,6 +8,11 @@ const collectionNames = {
     subject: 'subjects',
     notice: 'notices',
     complain: 'complaints',
+    timetable: 'timetables',
+    assignment: 'assignments',
+    submission: 'submissions',
+    fee: 'fees',
+    exam: 'exams',
 };
 
 const referenceCollections = {
@@ -18,6 +23,9 @@ const referenceCollections = {
     teacher: 'teachers',
     user: 'students',
     subName: 'subjects',
+    subject: 'subjects',
+    student: 'students',
+    assignment: 'assignments',
 };
 
 const plainValue = (value) => {

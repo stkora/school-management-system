@@ -2,6 +2,7 @@ const Sclass = require('../models/sclassSchema.js');
 const Student = require('../models/studentSchema.js');
 const Subject = require('../models/subjectSchema.js');
 const Teacher = require('../models/teacherSchema.js');
+const { deleteManagedUser } = require('../services/user-profile');
 
 const sclassCreate = async (req, res) => {
     try {
@@ -74,31 +75,49 @@ const getSclassStudents = async (req, res) => {
 
 const deleteSclass = async (req, res) => {
     try {
-        const deletedClass = await Sclass.findByIdAndDelete(req.params.id);
-        if (!deletedClass) {
-            return res.send({ message: "Class not found" });
+        const classRecord = await Sclass.findById(req.params.id);
+        if (!classRecord) {
+            return res.status(404).send({ message: "Class not found" });
         }
-        const deletedStudents = await Student.deleteMany({ sclassName: req.params.id });
-        const deletedSubjects = await Subject.deleteMany({ sclassName: req.params.id });
-        const deletedTeachers = await Teacher.deleteMany({ teachSclass: req.params.id });
-        res.send(deletedClass);
+        const [students, teachers] = await Promise.all([
+            Student.find({ sclassName: req.params.id }),
+            Teacher.find({ teachSclass: req.params.id }),
+        ]);
+        await Promise.all([
+            ...students.map((student) => deleteManagedUser(student.authUid)),
+            ...teachers.map((teacher) => deleteManagedUser(teacher.authUid)),
+        ]);
+        const deletedClass = await Sclass.findByIdAndDelete(req.params.id);
+        await Student.deleteMany({ sclassName: req.params.id });
+        await Subject.deleteMany({ sclassName: req.params.id });
+        await Teacher.deleteMany({ teachSclass: req.params.id });
+        return res.send(deletedClass);
     } catch (error) {
-        res.status(500).json(error);
+        return res.status(500).send({ message: 'Unable to delete class and its records' });
     }
 }
 
 const deleteSclasses = async (req, res) => {
     try {
-        const deletedClasses = await Sclass.deleteMany({ school: req.params.id });
-        if (deletedClasses.deletedCount === 0) {
+        const classes = await Sclass.find({ school: req.params.id });
+        if (classes.length === 0) {
             return res.send({ message: "No classes found to delete" });
         }
-        const deletedStudents = await Student.deleteMany({ school: req.params.id });
-        const deletedSubjects = await Subject.deleteMany({ school: req.params.id });
-        const deletedTeachers = await Teacher.deleteMany({ school: req.params.id });
-        res.send(deletedClasses);
+        const [students, teachers] = await Promise.all([
+            Student.find({ school: req.params.id }),
+            Teacher.find({ school: req.params.id }),
+        ]);
+        await Promise.all([
+            ...students.map((student) => deleteManagedUser(student.authUid)),
+            ...teachers.map((teacher) => deleteManagedUser(teacher.authUid)),
+        ]);
+        const deletedClasses = await Sclass.deleteMany({ school: req.params.id });
+        await Student.deleteMany({ school: req.params.id });
+        await Subject.deleteMany({ school: req.params.id });
+        await Teacher.deleteMany({ school: req.params.id });
+        return res.send(deletedClasses);
     } catch (error) {
-        res.status(500).json(error);
+        return res.status(500).send({ message: 'Unable to delete school classes and associated records' });
     }
 }
 

@@ -37,14 +37,17 @@ const ShowClasses = () => {
   const [message, setMessage] = useState("");
 
   const deleteHandler = (deleteID, address) => {
-    console.log(deleteID);
-    console.log(address);
-    setMessage("Sorry the delete function has been disabled for now.")
-    setShowPopup(true)
-    // dispatch(deleteUser(deleteID, address))
-    //   .then(() => {
-    //     dispatch(getAllSclasses(adminID, "Sclass"));
-    //   })
+    if (!window.confirm(`Delete ${address === "Sclasses" ? "all classes and associated school records" : "this class and its students, teachers, and subjects"}?`)) {
+      return;
+    }
+    dispatch(deleteUser(deleteID, address)).then((result) => {
+      if (!result) {
+        setMessage("Unable to delete the selected class.");
+        setShowPopup(true);
+        return;
+      }
+      dispatch(getAllSclasses(adminID, "Sclass"));
+    });
   }
 
   const sclassColumns = [

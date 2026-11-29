@@ -42,6 +42,10 @@ import AddClass from './classRelated/AddClass';
 import ClassDetails from './classRelated/ClassDetails';
 import ShowClasses from './classRelated/ShowClasses';
 import AccountMenu from '../../components/AccountMenu';
+import TimetablePage from '../modules/TimetablePage';
+import AssignmentsPage from '../modules/AssignmentsPage';
+import FeesPage from '../modules/FeesPage';
+import ExamsAndReportCardPage from '../modules/ExamsAndReportCardPage';
 
 const AdminDashboard = () => {
     const [open, setOpen] = useState(false);
@@ -149,6 +153,12 @@ const AdminDashboard = () => {
                         <Route path="/Admin/teachers/choosesubject/:id" element={<ChooseSubject situation="Norm" />} />
                         <Route path="/Admin/teachers/choosesubject/:classID/:teacherID" element={<ChooseSubject situation="Teacher" />} />
                         <Route path="/Admin/teachers/addteacher/:id" element={<AddTeacher />} />
+
+                        {/* New Modules */}
+                        <Route path="/Admin/timetable" element={<TimetablePage role="Admin" />} />
+                        <Route path="/Admin/assignments" element={<AssignmentsPage role="Admin" />} />
+                        <Route path="/Admin/fees" element={<FeesPage role="Admin" />} />
+                        <Route path="/Admin/exams" element={<ExamsAndReportCardPage role="Admin" />} />
 
                         <Route path="/logout" element={<Logout />} />
                     </Routes>

@@ -24,6 +24,9 @@ import TeacherHomePage from './TeacherHomePage';
 import TeacherProfile from './TeacherProfile';
 import TeacherViewStudent from './TeacherViewStudent';
 import StudentExamMarks from '../admin/studentRelated/StudentExamMarks';
+import TimetablePage from '../modules/TimetablePage';
+import AssignmentsPage from '../modules/AssignmentsPage';
+import ExamsAndReportCardPage from '../modules/ExamsAndReportCardPage';
 
 const TeacherDashboard = () => {
     const [open, setOpen] = useState(true);
@@ -102,6 +105,10 @@ const TeacherDashboard = () => {
 
                         <Route path="/Teacher/class/student/attendance/:studentID/:subjectID" element={<StudentAttendance situation="Subject" />} />
                         <Route path="/Teacher/class/student/marks/:studentID/:subjectID" element={<StudentExamMarks situation="Subject" />} />
+
+                        <Route path="/Teacher/timetable" element={<TimetablePage role="Teacher" />} />
+                        <Route path="/Teacher/assignments" element={<AssignmentsPage role="Teacher" />} />
+                        <Route path="/Teacher/exams" element={<ExamsAndReportCardPage role="Teacher" />} />
 
                         <Route path="/logout" element={<Logout />} />
                     </Routes>

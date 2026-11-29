@@ -45,14 +45,17 @@ const ShowTeachers = () => {
     }
 
     const deleteHandler = (deleteID, address) => {
-        console.log(deleteID);
-        console.log(address);
-        setMessage("Sorry the delete function has been disabled for now.")
-        setShowPopup(true)
-
-        // dispatch(deleteUser(deleteID, address)).then(() => {
-        //     dispatch(getAllTeachers(currentUser._id));
-        // });
+        if (!window.confirm(`Delete ${address === "Teachers" ? "all teachers in this school" : "this teacher"}?`)) {
+            return;
+        }
+        dispatch(deleteUser(deleteID, address)).then((result) => {
+            if (!result) {
+                setMessage("Unable to delete the selected teacher.");
+                setShowPopup(true);
+                return;
+            }
+            dispatch(getAllTeachers(currentUser._id));
+        });
     };
 
     const columns = [
@@ -155,7 +158,7 @@ const ShowTeachers = () => {
                 page={page}
                 onPageChange={(event, newPage) => setPage(newPage)}
                 onRowsPerPageChange={(event) => {
-                    setRowsPerPage(parseInt(event.target.value, 5));
+                    setRowsPerPage(parseInt(event.target.value, 10));
                     setPage(0);
                 }}
             />

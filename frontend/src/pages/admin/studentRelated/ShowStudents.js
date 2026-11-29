@@ -43,15 +43,17 @@ const ShowStudents = () => {
     const [message, setMessage] = React.useState("");
 
     const deleteHandler = (deleteID, address) => {
-        console.log(deleteID);
-        console.log(address);
-        setMessage("Sorry the delete function has been disabled for now.")
-        setShowPopup(true)
-
-        // dispatch(deleteUser(deleteID, address))
-        //     .then(() => {
-        //         dispatch(getAllStudents(currentUser._id));
-        //     })
+        if (!window.confirm(`Delete ${address === "Students" ? "all students in this school" : "this student"}?`)) {
+            return;
+        }
+        dispatch(deleteUser(deleteID, address)).then((result) => {
+            if (!result) {
+                setMessage("Unable to delete the selected student record.");
+                setShowPopup(true);
+                return;
+            }
+            dispatch(getAllStudents(currentUser._id));
+        });
     }
 
     const studentColumns = [

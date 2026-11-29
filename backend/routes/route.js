@@ -19,6 +19,19 @@ const {
     deleteTeacher, updateTeacherSubject, teacherAttendance,
 } = require('../controllers/teacher-controller.js');
 const {
+    timetableCreate, timetableList, timetableByClass, timetableByTeacher, timetableUpdate, timetableDelete,
+} = require('../controllers/timetable-controller.js');
+const {
+    assignmentCreate, assignmentList, assignmentByClass, assignmentSubmit,
+    assignmentSubmissions, submissionGrade, studentSubmissions, assignmentDelete,
+} = require('../controllers/assignment-controller.js');
+const {
+    feeCreate, feeList, studentFees, feePay, feeDelete,
+} = require('../controllers/fee-controller.js');
+const {
+    examCreate, examList, examByClass, examUpdate, examDelete, getReportCard,
+} = require('../controllers/exam-controller.js');
+const {
     loadUserProfile, requireOwnSchool, requireRoles, requireSchoolResource,
     requireSelfOrRoles, verifyFirebaseToken,
 } = require('../middleware/firebase-auth.js');
@@ -81,5 +94,38 @@ router.get('/Subject/:id', requireSchoolResource('subjects', 'id'), getSubjectDe
 router.delete('/Subject/:id', requireRoles('Admin'), requireSchoolResource('subjects', 'id'), deleteSubject);
 router.delete('/Subjects/:id', requireRoles('Admin'), requireOwnSchool('id'), deleteSubjects);
 router.delete('/SubjectsClass/:id', requireRoles('Admin'), requireSchoolResource('classes', 'id'), deleteSubjectsByClass);
+
+// Timetable & Class Scheduling
+router.post('/TimetableCreate', requireRoles('Admin'), timetableCreate);
+router.get('/TimetableList/:id', requireOwnSchool('id'), timetableList);
+router.get('/TimetableClass/:id', requireSchoolResource('classes', 'id'), timetableByClass);
+router.get('/TimetableTeacher/:id', requireSelfOrRoles('id', 'Admin'), requireSchoolResource('teachers', 'id'), timetableByTeacher);
+router.put('/Timetable/:id', requireRoles('Admin'), requireSchoolResource('timetables', 'id'), timetableUpdate);
+router.delete('/Timetable/:id', requireRoles('Admin'), requireSchoolResource('timetables', 'id'), timetableDelete);
+
+// Assignments & Submissions
+router.post('/AssignmentCreate', requireRoles('Admin', 'Teacher'), assignmentCreate);
+router.get('/AssignmentList/:id', requireOwnSchool('id'), assignmentList);
+router.get('/AssignmentClass/:id', requireSchoolResource('classes', 'id'), assignmentByClass);
+router.delete('/Assignment/:id', requireRoles('Admin', 'Teacher'), requireSchoolResource('assignments', 'id'), assignmentDelete);
+router.post('/AssignmentSubmit/:id', requireRoles('Student'), requireSchoolResource('assignments', 'id'), assignmentSubmit);
+router.get('/AssignmentSubmissions/:id', requireRoles('Admin', 'Teacher'), requireSchoolResource('assignments', 'id'), assignmentSubmissions);
+router.put('/SubmissionGrade/:id', requireRoles('Admin', 'Teacher'), requireSchoolResource('submissions', 'id'), submissionGrade);
+router.get('/StudentSubmissions/:id', requireSelfOrRoles('id', 'Admin', 'Teacher'), requireSchoolResource('students', 'id'), studentSubmissions);
+
+// Fee Management & Payments
+router.post('/FeeCreate', requireRoles('Admin'), feeCreate);
+router.get('/FeeList/:id', requireRoles('Admin'), requireOwnSchool('id'), feeList);
+router.get('/StudentFees/:id', requireSelfOrRoles('id', 'Admin'), requireSchoolResource('students', 'id'), studentFees);
+router.put('/FeePay/:id', requireRoles('Admin', 'Student'), requireSchoolResource('fees', 'id'), feePay);
+router.delete('/Fee/:id', requireRoles('Admin'), requireSchoolResource('fees', 'id'), feeDelete);
+
+// Exam Schedules & Report Cards
+router.post('/ExamCreate', requireRoles('Admin', 'Teacher'), examCreate);
+router.get('/ExamList/:id', requireOwnSchool('id'), examList);
+router.get('/ExamClass/:id', requireSchoolResource('classes', 'id'), examByClass);
+router.put('/Exam/:id', requireRoles('Admin', 'Teacher'), requireSchoolResource('exams', 'id'), examUpdate);
+router.delete('/Exam/:id', requireRoles('Admin', 'Teacher'), requireSchoolResource('exams', 'id'), examDelete);
+router.get('/ReportCard/:id', requireSelfOrRoles('id', 'Admin', 'Teacher'), requireSchoolResource('students', 'id'), getReportCard);
 
 module.exports = router;

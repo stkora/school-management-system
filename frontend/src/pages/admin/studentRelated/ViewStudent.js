@@ -102,13 +102,17 @@ const ViewStudent = () => {
     }
 
     const deleteHandler = () => {
-        setMessage("Sorry the delete function has been disabled for now.")
-        setShowPopup(true)
-
-        // dispatch(deleteUser(studentID, address))
-        //     .then(() => {
-        //         navigate(-1)
-        //     })
+        if (!window.confirm("Delete this student account and record?")) {
+            return;
+        }
+        dispatch(deleteUser(studentID, address)).then((result) => {
+            if (!result) {
+                setMessage("Unable to delete this student.");
+                setShowPopup(true);
+                return;
+            }
+            navigate(-1);
+        });
     }
 
     const removeHandler = (id, deladdress) => {
@@ -408,13 +412,19 @@ const ViewStudent = () => {
                     <Box sx={{ width: '100%', typography: 'body1', }} >
                         <TabContext value={value}>
                             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                                <TabList onChange={handleChange} sx={{ position: 'fixed', width: '100%', bgcolor: 'background.paper', zIndex: 1 }}>
+                                <TabList
+                                    onChange={handleChange}
+                                    variant="scrollable"
+                                    scrollButtons="auto"
+                                    allowScrollButtonsMobile
+                                    sx={{ width: '100%', bgcolor: 'background.paper' }}
+                                >
                                     <Tab label="Details" value="1" />
                                     <Tab label="Attendance" value="2" />
                                     <Tab label="Marks" value="3" />
                                 </TabList>
                             </Box>
-                            <Container sx={{ marginTop: "3rem", marginBottom: "4rem" }}>
+                            <Container sx={{ marginTop: "1rem", marginBottom: "4rem" }}>
                                 <TabPanel value="1">
                                     <StudentDetailsSection />
                                 </TabPanel>

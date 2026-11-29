@@ -1,87 +1,146 @@
-import { Container, Grid, Paper } from '@mui/material'
-import SeeNotice from '../../components/SeeNotice';
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { Button, Chip, Container, Grid, Paper, Stack, Typography } from '@mui/material';
 import CountUp from 'react-countup';
 import styled from 'styled-components';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+
+import SeeNotice from '../../components/SeeNotice';
 import Students from "../../assets/img1.png";
 import Lessons from "../../assets/subjects.svg";
 import Tests from "../../assets/assignment.svg";
 import Time from "../../assets/time.svg";
 import { getClassStudents, getSubjectDetails } from '../../redux/sclassRelated/sclassHandle';
-import { useDispatch, useSelector } from 'react-redux';
-import { useEffect } from 'react';
+import apiClient from '../../config/apiClient';
 
 const TeacherHomePage = () => {
     const dispatch = useDispatch();
-
     const { currentUser } = useSelector((state) => state.user);
     const { subjectDetails, sclassStudents } = useSelector((state) => state.sclass);
 
-    const classID = currentUser.teachSclass?._id
-    const subjectID = currentUser.teachSubject?._id
+    const classID = currentUser.teachSclass?._id;
+    const subjectID = currentUser.teachSubject?._id;
+    const schoolID = currentUser.school?._id;
+    const todayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+
+    const [stats, setStats] = useState({ assignments: 0, exams: 0, periods: 0, todayPeriods: [] });
 
     useEffect(() => {
-        dispatch(getSubjectDetails(subjectID, "Subject"));
-        dispatch(getClassStudents(classID));
-    }, [dispatch, subjectID, classID]);
+        if (subjectID) dispatch(getSubjectDetails(subjectID, "Subject"));
+        if (classID) dispatch(getClassStudents(classID));
 
-    const numberOfStudents = sclassStudents && sclassStudents.length;
-    const numberOfSessions = subjectDetails && subjectDetails.sessions
+        Promise.all([
+            schoolID && classID ? apiClient.get(`/AssignmentList/${schoolID}`, { params: { sclassName: classID } }).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+            classID ? apiClient.get(`/ExamClass/${classID}`).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+            currentUser._id ? apiClient.get(`/TimetableTeacher/${currentUser._id}`).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+        ]).then(([assignRes, examRes, ttRes]) => {
+            const periods = Array.isArray(ttRes.data) ? ttRes.data : [];
+            setStats({
+                assignments: Array.isArray(assignRes.data) ? assignRes.data.length : 0,
+                exams: Array.isArray(examRes.data) ? examRes.data.length : 0,
+                periods: periods.length,
+                todayPeriods: periods.filter((p) => p.dayOfWeek === todayName),
+            });
+        });
+    }, [dispatch, subjectID, classID, schoolID, currentUser._id, todayName]);
+
+    const numberOfStudents = Array.isArray(sclassStudents) ? sclassStudents.length : 0;
+    const numberOfSessions = Number(subjectDetails?.sessions || 0);
 
     return (
-        <>
-            <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-                <PageHeader>
-                    <div>
-                        <p>Teaching workspace</p>
-                        <h1>Class at a glance</h1>
-                    </div>
-                </PageHeader>
-                <Grid container spacing={3}>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Students} alt="Students" />
-                            <Title>
-                                Class Students
-                            </Title>
-                            <Data start={0} end={numberOfStudents} duration={2.5} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Lessons} alt="Lessons" />
-                            <Title>
-                                Total Lessons
-                            </Title>
-                            <Data start={0} end={numberOfSessions} duration={5} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Tests} alt="Tests" />
-                            <Title>
-                                Tests Taken
-                            </Title>
-                            <Data start={0} end={24} duration={4} />
-                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12} md={3} lg={3}>
-                        <StyledPaper>
-                            <img src={Time} alt="Time" />
-                            <Title>
-                                Total Hours
-                            </Title>
-                            <Data start={0} end={30} duration={4} suffix="hrs"/>                        </StyledPaper>
-                    </Grid>
-                    <Grid item xs={12}>
-                        <NoticeCard>
-                            <SeeNotice />
-                        </NoticeCard>
-                    </Grid>
+        <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+            <PageHeader>
+                <div>
+                    <p>{currentUser?.school?.schoolName || 'Teaching workspace'}</p>
+                    <h1>Welcome, {currentUser?.name || 'Teacher'}</h1>
+                </div>
+                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                    <Button component={Link} to="/Teacher/timetable" variant="outlined" startIcon={<CalendarMonthOutlinedIcon />} size="small">
+                        Timetable
+                    </Button>
+                    <Button component={Link} to="/Teacher/assignments" variant="outlined" startIcon={<AssignmentTurnedInOutlinedIcon />} size="small">
+                        Assignments
+                    </Button>
+                    <Button component={Link} to="/Teacher/exams" variant="contained" startIcon={<AssessmentOutlinedIcon />} size="small">
+                        Exams & Gradebook
+                    </Button>
+                </Stack>
+            </PageHeader>
+
+            <Grid container spacing={3}>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Teacher/class">
+                        <img src={Students} alt="Students" />
+                        <Title>Class Students</Title>
+                        <Data start={0} end={numberOfStudents} duration={1.8} />
+                    </StyledPaper>
                 </Grid>
-            </Container>
-        </>
-    )
-}
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Teacher/class">
+                        <img src={Lessons} alt="Lessons" />
+                        <Title>Subject Sessions</Title>
+                        <Data start={0} end={numberOfSessions} duration={1.8} />
+                    </StyledPaper>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Teacher/assignments">
+                        <img src={Tests} alt="Assignments" />
+                        <Title>Active Assignments</Title>
+                        <Data start={0} end={stats.assignments} duration={1.8} />
+                    </StyledPaper>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                    <StyledPaper component={Link} to="/Teacher/timetable">
+                        <img src={Time} alt="Schedule" />
+                        <Title>Weekly Periods</Title>
+                        <Data start={0} end={stats.periods} duration={1.8} />
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
+                            {stats.exams} exams scheduled
+                        </Typography>
+                    </StyledPaper>
+                </Grid>
+
+                <Grid item xs={12}>
+                    <Paper sx={{ p: 2.5 }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                            <Typography variant="h6" fontWeight={700}>
+                                Today&apos;s Teaching Schedule ({todayName})
+                            </Typography>
+                            <Button component={Link} to="/Teacher/timetable" size="small">
+                                Full Timetable
+                            </Button>
+                        </Stack>
+                        {stats.todayPeriods.length === 0 ? (
+                            <Typography variant="body2" color="text.secondary">
+                                No periods assigned for today.
+                            </Typography>
+                        ) : (
+                            <Stack direction="row" flexWrap="wrap" gap={1.5}>
+                                {stats.todayPeriods.map((slot) => (
+                                    <Chip
+                                        key={slot._id}
+                                        color="primary"
+                                        variant="outlined"
+                                        label={`${slot.startTime}-${slot.endTime} • ${slot.subject?.subName || 'Subject'} (Class ${slot.sclassName?.sclassName || '-'})${slot.room ? ` • ${slot.room}` : ''}`}
+                                    />
+                                ))}
+                            </Stack>
+                        )}
+                    </Paper>
+                </Grid>
+
+                <Grid item xs={12}>
+                    <NoticeCard>
+                        <SeeNotice />
+                    </NoticeCard>
+                </Grid>
+            </Grid>
+        </Container>
+    );
+};
 
 const StyledPaper = styled(Paper)`
   padding: 20px;
@@ -125,6 +184,11 @@ const Data = styled(CountUp)`
 `;
 
 const PageHeader = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 22px;
 
   p {
@@ -154,4 +218,4 @@ const NoticeCard = styled(Paper)`
   box-shadow: 0 10px 30px rgba(23, 32, 51, 0.06);
 `;
 
-export default TeacherHomePage
+export default TeacherHomePage;

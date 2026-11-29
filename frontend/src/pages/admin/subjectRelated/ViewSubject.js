@@ -187,12 +187,18 @@ const ViewSubject = () => {
           <Box sx={{ width: '100%', typography: 'body1', }} >
             <TabContext value={value}>
               <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                <TabList onChange={handleChange} sx={{ position: 'fixed', width: '100%', bgcolor: 'background.paper', zIndex: 1 }}>
+                <TabList
+                  onChange={handleChange}
+                  variant="scrollable"
+                  scrollButtons="auto"
+                  allowScrollButtonsMobile
+                  sx={{ width: '100%', bgcolor: 'background.paper' }}
+                >
                   <Tab label="Details" value="1" />
                   <Tab label="Students" value="2" />
                 </TabList>
               </Box>
-              <Container sx={{ marginTop: "3rem", marginBottom: "4rem" }}>
+              <Container sx={{ marginTop: "1rem", marginBottom: "4rem" }}>
                 <TabPanel value="1">
                   <SubjectDetailsSection />
                 </TabPanel>

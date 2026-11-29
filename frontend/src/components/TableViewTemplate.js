@@ -7,7 +7,7 @@ const TableViewTemplate = ({ columns, rows }) => {
     const [rowsPerPage, setRowsPerPage] = useState(5);
     return (
         <>
-            <TableContainer>
+            <TableContainer sx={{ overflowX: 'auto' }}>
                 <Table stickyHeader aria-label="sticky table">
                     <TableHead>
                         <StyledTableRow>
@@ -54,7 +54,7 @@ const TableViewTemplate = ({ columns, rows }) => {
                 page={page}
                 onPageChange={(event, newPage) => setPage(newPage)}
                 onRowsPerPageChange={(event) => {
-                    setRowsPerPage(parseInt(event.target.value, 5));
+                    setRowsPerPage(parseInt(event.target.value, 10));
                     setPage(0);
                 }}
             />

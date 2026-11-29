@@ -34,10 +34,10 @@ const StudentSubjects = () => {
     }, [userDetails])
 
     useEffect(() => {
-        if (subjectMarks === []) {
+        if (subjectMarks.length === 0 && currentUser?.sclassName?._id) {
             dispatch(getSubjectList(currentUser.sclassName._id, "ClassSubjects"));
         }
-    }, [subjectMarks, dispatch, currentUser.sclassName._id]);
+    }, [subjectMarks.length, dispatch, currentUser?.sclassName?._id]);
 
     const handleSectionChange = (event, newSection) => {
         setSelectedSection(newSection);

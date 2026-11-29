@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { Box, Avatar, Menu, MenuItem, ListItemIcon, Divider, IconButton, Tooltip } from '@mui/material';
-import { Settings, Logout } from '@mui/icons-material';
+import { Box, Avatar, Menu, MenuItem, ListItemIcon, Divider, IconButton, Tooltip, Typography } from '@mui/material';
+import { Logout } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
 const AccountMenu = () => {
     const [anchorEl, setAnchorEl] = useState(null);
-
     const open = Boolean(anchorEl);
-
     const { currentRole, currentUser } = useSelector(state => state.user);
 
     const handleClick = (event) => {
@@ -17,6 +15,9 @@ const AccountMenu = () => {
     const handleClose = () => {
         setAnchorEl(null);
     };
+
+    const initial = currentUser?.name ? String(currentUser.name).charAt(0).toUpperCase() : 'U';
+
     return (
         <>
             <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
@@ -24,13 +25,13 @@ const AccountMenu = () => {
                     <IconButton
                         onClick={handleClick}
                         size="small"
-                        sx={{ ml: 2 }}
+                        sx={{ ml: 1 }}
                         aria-controls={open ? 'account-menu' : undefined}
                         aria-haspopup="true"
                         aria-expanded={open ? 'true' : undefined}
                     >
-                        <Avatar sx={{ width: 32, height: 32 }}>
-                            {String(currentUser.name).charAt(0)}
+                        <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontWeight: 700, fontSize: '0.95rem' }}>
+                            {initial}
                         </Avatar>
                     </IconButton>
                 </Tooltip>
@@ -48,44 +49,44 @@ const AccountMenu = () => {
                 transformOrigin={{ horizontal: 'right', vertical: 'top' }}
                 anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
-                <MenuItem>
-                    <Avatar />
-                    <Link to={`/${currentRole}/profile`}>
-                        Profile
-                    </Link>
+                <Box sx={{ px: 2, py: 1 }}>
+                    <Typography variant="subtitle2" fontWeight={700} noWrap>
+                        {currentUser?.name || 'User'}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" noWrap>
+                        {currentRole} {currentUser?.schoolName ? `• ${currentUser.schoolName}` : currentUser?.school?.schoolName ? `• ${currentUser.school.schoolName}` : ''}
+                    </Typography>
+                </Box>
+                <Divider />
+                <MenuItem component={Link} to={`/${currentRole}/profile`}>
+                    <Avatar sx={{ bgcolor: 'primary.light' }} />
+                    Profile
                 </MenuItem>
                 <Divider />
-                <MenuItem onClick={handleClose}>
-                    <ListItemIcon>
-                        <Settings fontSize="small" />
-                    </ListItemIcon>
-                    Settings
-                </MenuItem>
-                <MenuItem>
+                <MenuItem component={Link} to="/logout">
                     <ListItemIcon>
                         <Logout fontSize="small" />
                     </ListItemIcon>
-                    <Link to="/logout">
-                        Logout
-                    </Link>
+                    Logout
                 </MenuItem>
             </Menu>
         </>
     );
-}
+};
 
-export default AccountMenu
+export default AccountMenu;
 
 const styles = {
     styledPaper: {
         overflow: 'visible',
-        filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
+        minWidth: 200,
+        filter: 'drop-shadow(0px 6px 20px rgba(23, 32, 51, 0.14))',
         mt: 1.5,
         '& .MuiAvatar-root': {
-            width: 32,
-            height: 32,
+            width: 30,
+            height: 30,
             ml: -0.5,
-            mr: 1,
+            mr: 1.2,
         },
         '&:before': {
             content: '""',
@@ -100,4 +101,4 @@ const styles = {
             zIndex: 0,
         },
     }
-}
+};

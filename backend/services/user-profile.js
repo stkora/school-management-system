@@ -1,4 +1,4 @@
-const { db } = require('./firebase');
+const { auth, db } = require('./firebase');
 
 const userProfileRef = (uid) => db.collection('users').doc(uid);
 
@@ -17,4 +17,19 @@ const getUserProfile = async (uid) => {
     return snapshot.exists ? { uid: snapshot.id, ...snapshot.data() } : null;
 };
 
-module.exports = { getUserProfile, saveUserProfile };
+const deleteManagedUser = async (uid) => {
+    if (!uid) {
+        return;
+    }
+
+    try {
+        await auth.deleteUser(uid);
+    } catch (error) {
+        if (error.code !== 'auth/user-not-found') {
+            throw error;
+        }
+    }
+    await userProfileRef(uid).delete();
+};
+
+module.exports = { deleteManagedUser, getUserProfile, saveUserProfile };

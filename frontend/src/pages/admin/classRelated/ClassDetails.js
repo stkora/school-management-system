@@ -47,16 +47,19 @@ const ClassDetails = () => {
     const [message, setMessage] = useState("");
 
     const deleteHandler = (deleteID, address) => {
-        console.log(deleteID);
-        console.log(address);
-        setMessage("Sorry the delete function has been disabled for now.")
-        setShowPopup(true)
-        // dispatch(deleteUser(deleteID, address))
-        //     .then(() => {
-        //         dispatch(getClassStudents(classID));
-        //         dispatch(resetSubjects())
-        //         dispatch(getSubjectList(classID, "ClassSubjects"))
-        //     })
+        if (!window.confirm(`Delete ${address === "StudentsClass" ? "all students in this class" : "all subjects in this class"}?`)) {
+            return;
+        }
+        dispatch(deleteUser(deleteID, address)).then((result) => {
+            if (!result) {
+                setMessage("Unable to delete the selected class records.");
+                setShowPopup(true);
+                return;
+            }
+            dispatch(getClassStudents(classID));
+            dispatch(resetSubjects());
+            dispatch(getSubjectList(classID, "ClassSubjects"));
+        });
     }
 
     const subjectColumns = [
@@ -258,14 +261,20 @@ const ClassDetails = () => {
                     <Box sx={{ width: '100%', typography: 'body1', }} >
                         <TabContext value={value}>
                             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                                <TabList onChange={handleChange} sx={{ position: 'fixed', width: '100%', bgcolor: 'background.paper', zIndex: 1 }}>
+                                <TabList
+                                    onChange={handleChange}
+                                    variant="scrollable"
+                                    scrollButtons="auto"
+                                    allowScrollButtonsMobile
+                                    sx={{ width: '100%', bgcolor: 'background.paper' }}
+                                >
                                     <Tab label="Details" value="1" />
                                     <Tab label="Subjects" value="2" />
                                     <Tab label="Students" value="3" />
                                     <Tab label="Teachers" value="4" />
                                 </TabList>
                             </Box>
-                            <Container sx={{ marginTop: "3rem", marginBottom: "4rem" }}>
+                            <Container sx={{ marginTop: "1rem", marginBottom: "4rem" }}>
                                 <TabPanel value="1">
                                     <ClassDetailsSection />
                                 </TabPanel>
