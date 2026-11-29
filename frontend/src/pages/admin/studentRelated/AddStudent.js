@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { registerUser } from '../../../redux/userRelated/userHandle';
+import { addStuff } from '../../../redux/userRelated/userHandle';
 import Popup from '../../../components/Popup';
 import { underControl } from '../../../redux/userRelated/userSlice';
 import { getAllSclasses } from '../../../redux/sclassRelated/sclassHandle';
@@ -17,6 +17,7 @@ const AddStudent = ({ situation }) => {
     const { sclassesList } = useSelector((state) => state.sclass);
 
     const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
     const [rollNum, setRollNum] = useState('');
     const [password, setPassword] = useState('')
     const [className, setClassName] = useState('')
@@ -53,7 +54,7 @@ const AddStudent = ({ situation }) => {
         }
     }
 
-    const fields = { name, rollNum, password, sclassName, adminID, role, attendance }
+    const fields = { name, email, rollNum, password, sclassName, adminID, role, attendance }
 
     const submitHandler = (event) => {
         event.preventDefault()
@@ -63,7 +64,7 @@ const AddStudent = ({ situation }) => {
         }
         else {
             setLoader(true)
-            dispatch(registerUser(fields, role))
+            dispatch(addStuff(fields, role))
         }
     }
 
@@ -94,6 +95,12 @@ const AddStudent = ({ situation }) => {
                         value={name}
                         onChange={(event) => setName(event.target.value)}
                         autoComplete="name" required />
+
+                    <label>Email</label>
+                    <input className="registerInput" type="email" placeholder="Enter student's email..."
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        autoComplete="email" required />
 
                     {
                         situation === "Student" &&

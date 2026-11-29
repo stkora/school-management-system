@@ -19,7 +19,7 @@ const AdminRegisterPage = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
-    const { status, currentUser, response, error, currentRole } = useSelector(state => state.user);;
+    const { status, currentUser, response, currentRole } = useSelector(state => state.user);;
 
     const [toggle, setToggle] = useState(false)
     const [loader, setLoader] = useState(false)
@@ -71,9 +71,11 @@ const AdminRegisterPage = () => {
             setLoader(false)
         }
         else if (status === 'error') {
-            console.log(error)
+            setMessage('Could not reach the server. Please try again.')
+            setShowPopup(true)
+            setLoader(false)
         }
-    }, [status, currentUser, currentRole, navigate, error, response]);
+    }, [status, currentUser, currentRole, navigate, response]);
 
     return (
         <ThemeProvider theme={defaultTheme}>
@@ -159,6 +161,7 @@ const AdminRegisterPage = () => {
                                 id="email"
                                 label="Enter your email"
                                 name="email"
+                                type="email"
                                 autoComplete="email"
                                 error={emailError}
                                 helperText={emailError && 'Email is required'}
@@ -200,6 +203,7 @@ const AdminRegisterPage = () => {
                                 type="submit"
                                 fullWidth
                                 variant="contained"
+                                disabled={loader}
                                 sx={{ mt: 3, mb: 2 }}
                             >
                                 {loader ? <CircularProgress size={24} color="inherit"/> : "Register"}

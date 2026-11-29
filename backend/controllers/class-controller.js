@@ -5,14 +5,15 @@ const Teacher = require('../models/teacherSchema.js');
 
 const sclassCreate = async (req, res) => {
     try {
+        const schoolId = req.user.schoolId;
         const sclass = new Sclass({
             sclassName: req.body.sclassName,
-            school: req.body.adminID
+            school: schoolId
         });
 
         const existingSclassByName = await Sclass.findOne({
             sclassName: req.body.sclassName,
-            school: req.body.adminID
+            school: schoolId
         });
 
         if (existingSclassByName) {

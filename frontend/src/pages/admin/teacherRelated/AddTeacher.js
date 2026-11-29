@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getSubjectDetails } from '../../../redux/sclassRelated/sclassHandle';
 import Popup from '../../../components/Popup';
-import { registerUser } from '../../../redux/userRelated/userHandle';
+import { addStuff } from '../../../redux/userRelated/userHandle';
 import { underControl } from '../../../redux/userRelated/userSlice';
 import { CircularProgress } from '@mui/material';
 
@@ -39,7 +39,7 @@ const AddTeacher = () => {
   const submitHandler = (event) => {
     event.preventDefault()
     setLoader(true)
-    dispatch(registerUser(fields, role))
+    dispatch(addStuff(fields, role))
   }
 
   useEffect(() => {

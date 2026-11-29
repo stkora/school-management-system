@@ -2,24 +2,28 @@ const Complain = require('../models/complainSchema.js');
 
 const complainCreate = async (req, res) => {
     try {
-        const complain = new Complain(req.body)
-        const result = await complain.save()
-        res.send(result)
+        const { complaint, date } = req.body || {};
+        if (!complaint || !date) {
+            return res.status(400).send({ message: 'Complaint and date are required' });
+        }
+        const result = await Complain.create({
+            user: req.user.recordId,
+            school: req.user.schoolId,
+            date: new Date(date),
+            complaint,
+        });
+        return res.status(201).send(result);
     } catch (err) {
-        res.status(500).json(err);
+        return res.status(500).send({ message: 'Unable to submit complaint' });
     }
 };
 
 const complainList = async (req, res) => {
     try {
-        let complains = await Complain.find({ school: req.params.id }).populate("user", "name");
-        if (complains.length > 0) {
-            res.send(complains)
-        } else {
-            res.send({ message: "No complains found" });
-        }
+        const complains = await Complain.find({ school: req.params.id }).populate('user', 'name');
+        return res.send(complains.length ? complains : { message: 'No complaints found' });
     } catch (err) {
-        res.status(500).json(err);
+        return res.status(500).send({ message: 'Unable to load complaints' });
     }
 };
 

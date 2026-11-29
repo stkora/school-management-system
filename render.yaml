@@ -5,7 +5,11 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
-      - key: MONGO_URL
+      - key: FIREBASE_PROJECT_ID
+        value: school-management-system-9a775
+      - key: FIREBASE_DATABASE_URL
+        value: https://school-management-system-9a775-default-rtdb.firebaseio.com
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
       - key: CORS_ORIGINS
         sync: false

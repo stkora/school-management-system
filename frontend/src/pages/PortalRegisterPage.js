@@ -12,8 +12,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import axios from 'axios';
-import { API_BASE_URL } from '../config/api';
+import apiClient from '../config/apiClient';
 import styled from 'styled-components';
 import { registerUser } from '../redux/userRelated/userHandle';
 import { underControl } from '../redux/userRelated/userSlice';
@@ -23,7 +22,7 @@ import AnimatedSchoolScene from '../components/AnimatedSchoolScene';
 const PortalRegisterPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { status, response } = useSelector((state) => state.user);
+    const { status, response, currentRole } = useSelector((state) => state.user);
     const [role, setRole] = useState('Student');
     const [schools, setSchools] = useState([]);
     const [classes, setClasses] = useState([]);
@@ -39,7 +38,7 @@ const PortalRegisterPage = () => {
         dispatch(underControl());
         let active = true;
 
-        axios.get(`${API_BASE_URL}/Schools`)
+        apiClient.get('/Schools')
             .then(({ data }) => {
                 if (active) setSchools(data);
             })
@@ -71,7 +70,7 @@ const PortalRegisterPage = () => {
         setClasses([]);
         setClassId('');
 
-        axios.get(`${API_BASE_URL}/SclassList/${school}`)
+        apiClient.get(`/SclassList/${school}`)
             .then(({ data }) => {
                 if (active) setClasses(Array.isArray(data) ? data : []);
             })
@@ -91,9 +90,8 @@ const PortalRegisterPage = () => {
     }, [school]);
 
     useEffect(() => {
-        if (status === 'added') {
-            dispatch(underControl());
-            navigate(`/${role}login`);
+        if (status === 'success' && currentRole === role) {
+            navigate(`/${role}/dashboard`);
         } else if (status === 'failed') {
             setMessage(response || 'Registration failed. Please check your details.');
             setShowPopup(true);
@@ -103,7 +101,7 @@ const PortalRegisterPage = () => {
             setShowPopup(true);
             setLoader(false);
         }
-    }, [dispatch, navigate, response, role, status]);
+    }, [currentRole, navigate, response, role, status]);
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -115,7 +113,9 @@ const PortalRegisterPage = () => {
         const fields = role === 'Student'
             ? {
                 name,
+                email: formData.get('email').trim(),
                 password,
+                legacyPassword: formData.get('legacyPassword'),
                 rollNum: formData.get('rollNum'),
                 sclassName: classId,
                 adminID: school,
@@ -179,14 +179,25 @@ const PortalRegisterPage = () => {
                     <TextField name="name" label="Full name" autoComplete="name" required fullWidth />
 
                     {role === 'Student' ? (
-                        <TextField
-                            name="rollNum"
-                            label="Roll number"
-                            type="number"
-                            inputProps={{ min: 0, step: 1 }}
-                            required
-                            fullWidth
-                        />
+                        <>
+                            <TextField name="email" label="Email" type="email" autoComplete="email" required fullWidth />
+                            <TextField
+                                name="rollNum"
+                                label="Roll number"
+                                type="number"
+                                inputProps={{ min: 0, step: 1 }}
+                                required
+                                fullWidth
+                            />
+                            <TextField
+                                name="legacyPassword"
+                                label="Previous password (migrated accounts only)"
+                                type="password"
+                                autoComplete="current-password"
+                                fullWidth
+                                helperText="Leave blank if you are creating a new student account."
+                            />
+                        </>
                     ) : (
                         <TextField name="email" label="Email" type="email" autoComplete="email" required fullWidth />
                     )}

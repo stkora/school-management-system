@@ -1,5 +1,6 @@
-import axios from 'axios';
-import { API_BASE_URL } from '../../config/api';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import apiClient from '../../config/apiClient';
+import { auth } from '../../config/firebase';
 import {
     authRequest,
     stuffAdded,
@@ -8,7 +9,6 @@ import {
     authError,
     authLogout,
     doneSuccess,
-    getDeleteSuccess,
     getRequest,
     getFailed,
     getError,
@@ -18,16 +18,16 @@ export const loginUser = (fields, role) => async (dispatch) => {
     dispatch(authRequest());
 
     try {
-        const result = await axios.post(`${API_BASE_URL}/${role}Login`, fields, {
-            headers: { 'Content-Type': 'application/json' },
-        });
-        if (result.data.role) {
+        await signInWithEmailAndPassword(auth, fields.email.trim(), fields.password);
+        const result = await apiClient.get('/Auth/Profile');
+        if (result.data.role === role) {
             dispatch(authSuccess(result.data));
         } else {
-            dispatch(authFailed(result.data.message));
+            await signOut(auth);
+            dispatch(authFailed('These credentials do not belong to the selected role.'));
         }
     } catch (error) {
-        dispatch(authError(error));
+        dispatch(authFailed(error.response?.data?.message || error.message || 'Login failed'));
     }
 };
 
@@ -35,28 +35,25 @@ export const registerUser = (fields, role) => async (dispatch) => {
     dispatch(authRequest());
 
     try {
-        const result = await axios.post(`${API_BASE_URL}/${role}Reg`, fields, {
-            headers: { 'Content-Type': 'application/json' },
-        });
-        if (result.data.schoolName) {
-            dispatch(authSuccess(result.data));
+        try {
+            await createUserWithEmailAndPassword(auth, fields.email.trim(), fields.password);
+        } catch (error) {
+            if (error.code !== 'auth/email-already-in-use') {
+                throw error;
+            }
+            await signInWithEmailAndPassword(auth, fields.email.trim(), fields.password);
         }
-        else if (result.data.school) {
-            dispatch(stuffAdded());
-        }
-        else {
-            dispatch(authFailed(result.data.message));
-        }
+        const profileFields = { ...fields };
+        delete profileFields.password;
+        const result = await apiClient.post(`/${role}Reg`, profileFields);
+        dispatch(authSuccess(result.data));
     } catch (error) {
-        if (error.response) {
-            dispatch(authFailed(error.response.data.message || 'Registration failed'));
-        } else {
-            dispatch(authError(error));
-        }
+            dispatch(authFailed(error.response?.data?.message || error.message || 'Registration failed'));
     }
 };
 
-export const logoutUser = () => (dispatch) => {
+export const logoutUser = () => async (dispatch) => {
+    await signOut(auth);
     dispatch(authLogout());
 };
 
@@ -64,7 +61,7 @@ export const getUserDetails = (id, address) => async (dispatch) => {
     dispatch(getRequest());
 
     try {
-        const result = await axios.get(`${API_BASE_URL}/${address}/${id}`);
+        const result = await apiClient.get(`/${address}/${id}`);
         if (result.data) {
             dispatch(doneSuccess(result.data));
         }
@@ -98,9 +95,7 @@ export const updateUser = (fields, id, address) => async (dispatch) => {
     dispatch(getRequest());
 
     try {
-        const result = await axios.put(`${API_BASE_URL}/${address}/${id}`, fields, {
-            headers: { 'Content-Type': 'application/json' },
-        });
+        const result = await apiClient.put(`/${address}/${id}`, fields);
         if (result.data.schoolName) {
             dispatch(authSuccess(result.data));
         }
@@ -116,9 +111,7 @@ export const addStuff = (fields, address) => async (dispatch) => {
     dispatch(authRequest());
 
     try {
-        const result = await axios.post(`${API_BASE_URL}/${address}Create`, fields, {
-            headers: { 'Content-Type': 'application/json' },
-        });
+        const result = await apiClient.post(`/${address}Create`, fields);
 
         if (result.data.message) {
             dispatch(authFailed(result.data.message));

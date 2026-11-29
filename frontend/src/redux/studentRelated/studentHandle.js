@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { API_BASE_URL } from '../../config/api';
+import apiClient from '../../config/apiClient';
 import {
     getRequest,
     getSuccess,
@@ -12,7 +11,7 @@ export const getAllStudents = (id) => async (dispatch) => {
     dispatch(getRequest());
 
     try {
-        const result = await axios.get(`${API_BASE_URL}/Students/${id}`);
+        const result = await apiClient.get(`/Students/${id}`);
         if (result.data.message) {
             dispatch(getFailed(result.data.message));
         } else {
@@ -27,9 +26,7 @@ export const updateStudentFields = (id, fields, address) => async (dispatch) => 
     dispatch(getRequest());
 
     try {
-        const result = await axios.put(`${API_BASE_URL}/${address}/${id}`, fields, {
-            headers: { 'Content-Type': 'application/json' },
-        });
+        const result = await apiClient.put(`/${address}/${id}`, fields);
         if (result.data.message) {
             dispatch(getFailed(result.data.message));
         } else {
@@ -44,7 +41,7 @@ export const removeStuff = (id, address) => async (dispatch) => {
     dispatch(getRequest());
 
     try {
-        const result = await axios.put(`${API_BASE_URL}/${address}/${id}`);
+        const result = await apiClient.put(`/${address}/${id}`);
         if (result.data.message) {
             dispatch(getFailed(result.data.message));
         } else {

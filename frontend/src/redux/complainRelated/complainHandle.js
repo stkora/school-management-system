@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { API_BASE_URL } from '../../config/api';
+import apiClient from '../../config/apiClient';
 import {
     getRequest,
     getSuccess,
@@ -11,7 +10,7 @@ export const getAllComplains = (id, address) => async (dispatch) => {
     dispatch(getRequest());
 
     try {
-        const result = await axios.get(`${API_BASE_URL}/${address}List/${id}`);
+        const result = await apiClient.get(`/${address}List/${id}`);
         if (result.data.message) {
             dispatch(getFailed(result.data.message));
         } else {

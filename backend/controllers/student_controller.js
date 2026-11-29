@@ -1,21 +1,28 @@
 const bcrypt = require('bcrypt');
-const mongoose = require('mongoose');
 const Student = require('../models/studentSchema.js');
 const Subject = require('../models/subjectSchema.js');
 const Admin = require('../models/adminSchema.js');
 const Sclass = require('../models/sclassSchema.js');
+const { auth, db } = require('../services/firebase');
+const { getUserProfile, saveUserProfile } = require('../services/user-profile');
 
 const studentRegister = async (req, res) => {
     try {
-        const { name, rollNum, password, sclassName, adminID } = req.body;
+        const { name, email, legacyPassword, rollNum, sclassName, adminID } = req.body || {};
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
         if (
             typeof name !== 'string' || !name.trim() ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+            normalizedEmail !== (req.auth.email || '').toLowerCase() ||
             String(rollNum).trim() === '' || !Number.isInteger(Number(rollNum)) || Number(rollNum) < 0 ||
-            typeof password !== 'string' || !password ||
-            !mongoose.Types.ObjectId.isValid(sclassName) ||
-            !mongoose.Types.ObjectId.isValid(adminID)
+            typeof sclassName !== 'string' || !sclassName.trim() ||
+            typeof adminID !== 'string' || !adminID.trim()
         ) {
-            return res.status(400).send({ message: 'Name, roll number, password, school, and class are required' });
+            return res.status(400).send({ message: 'Name, matching email, roll number, school, and class are required' });
+        }
+
+        if (await getUserProfile(req.auth.uid)) {
+            return res.status(409).send({ message: 'This Firebase account already has a school role' });
         }
 
         const [school, studentClass] = await Promise.all([
@@ -26,57 +33,121 @@ const studentRegister = async (req, res) => {
             return res.status(400).send({ message: 'Please select a valid school and class' });
         }
 
-        const salt = await bcrypt.genSalt(10);
-        const hashedPass = await bcrypt.hash(password, salt);
-
         const existingStudent = await Student.findOne({
             rollNum: Number(rollNum),
             school: adminID,
             sclassName,
         });
 
+        let student;
         if (existingStudent) {
-            return res.status(409).send({ message: 'Roll Number already exists in this class' });
-        }
-        else {
-            const student = new Student({
+            if (!existingStudent.authPending || typeof legacyPassword !== 'string' || !legacyPassword) {
+                return res.status(409).send({ message: 'Roll Number already exists in this class' });
+            }
+            const credentialRef = db.collection('studentMigrationCredentials').doc(existingStudent._id);
+            const credential = await credentialRef.get();
+            if (!credential.exists || !await bcrypt.compare(legacyPassword, credential.data().passwordHash)) {
+                return res.status(401).send({ message: 'Enter the previous password to link this migrated student account' });
+            }
+
+            existingStudent.authUid = req.auth.uid;
+            existingStudent.email = normalizedEmail;
+            existingStudent.authPending = false;
+            student = await existingStudent.save();
+            await credentialRef.delete();
+        } else {
+            student = await Student.create({
+                _id: req.auth.uid,
                 name: name.trim(),
+                email: normalizedEmail,
                 rollNum: Number(rollNum),
-                password: hashedPass,
                 sclassName,
                 school: adminID,
+                role: 'Student',
+                authUid: req.auth.uid,
+                authPending: false,
             });
-
-            let result = await student.save();
-
-            result.password = undefined;
-            return res.send(result);
         }
+
+        await saveUserProfile(req.auth.uid, {
+            role: 'Student',
+            recordId: student._id,
+            schoolId: adminID,
+            email: normalizedEmail,
+            name: student.name,
+        });
+        return res.status(201).send(student);
     } catch (err) {
-        return res.status(500).json(err);
+        return res.status(500).send({ message: 'Unable to register student' });
     }
 };
 
-const studentLogIn = async (req, res) => {
+const adminCreateStudent = async (req, res) => {
+    let authUser;
+    let student;
     try {
-        let student = await Student.findOne({ rollNum: req.body.rollNum, name: req.body.studentName });
-        if (student) {
-            const validated = await bcrypt.compare(req.body.password, student.password);
-            if (validated) {
-                student = await student.populate("school", "schoolName")
-                student = await student.populate("sclassName", "sclassName")
-                student.password = undefined;
-                student.examResult = undefined;
-                student.attendance = undefined;
-                res.send(student);
-            } else {
-                res.send({ message: "Invalid password" });
-            }
-        } else {
-            res.send({ message: "Student not found" });
+        const { name, email, password, rollNum, sclassName } = req.body || {};
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        const schoolId = req.user.schoolId;
+        if (
+            typeof name !== 'string' || !name.trim() ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) ||
+            typeof password !== 'string' || password.length < 6 ||
+            String(rollNum).trim() === '' ||
+            !Number.isInteger(Number(rollNum)) || Number(rollNum) < 0 ||
+            typeof sclassName !== 'string' || !sclassName.trim()
+        ) {
+            return res.status(400).send({ message: 'Name, email, password, roll number, and class are required' });
         }
-    } catch (err) {
-        res.status(500).json(err);
+
+        const studentClass = await Sclass.findOne({ _id: sclassName, school: schoolId });
+        if (!studentClass) {
+            return res.status(400).send({ message: 'Please select a class in your school' });
+        }
+        if (await Student.findOne({ rollNum: Number(rollNum), school: schoolId, sclassName })) {
+            return res.status(409).send({ message: 'Roll Number already exists in this class' });
+        }
+
+        authUser = await auth.createUser({ email: normalizedEmail, password, displayName: name.trim() });
+        student = await Student.create({
+            _id: authUser.uid,
+            authUid: authUser.uid,
+            name: name.trim(),
+            email: normalizedEmail,
+            rollNum: Number(rollNum),
+            sclassName,
+            school: schoolId,
+            role: 'Student',
+            authPending: false,
+        });
+        await saveUserProfile(authUser.uid, {
+            role: 'Student',
+            recordId: student._id,
+            schoolId,
+            email: normalizedEmail,
+            name: student.name,
+        });
+        return res.status(201).send(student);
+    } catch (error) {
+        if (student) {
+            await Student.findByIdAndDelete(student._id);
+        }
+        if (authUser) {
+            try {
+                await auth.deleteUser(authUser.uid);
+            } catch (cleanupError) {
+                console.error('Unable to remove incomplete Firebase student account:', cleanupError.message);
+            }
+        }
+        const status = error.code === 'auth/email-already-exists' ? 409 :
+            error.code === 'auth/invalid-password' ? 400 : 500;
+        return res.status(status).send({
+            message: status === 409
+                ? 'Email already exists'
+                : status === 400
+                    ? 'Password must be at least 6 characters'
+                    : 'Unable to create student account',
+        });
     }
 };
 
@@ -120,7 +191,7 @@ const deleteStudent = async (req, res) => {
         const result = await Student.findByIdAndDelete(req.params.id)
         res.send(result)
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
 }
 
@@ -133,7 +204,7 @@ const deleteStudents = async (req, res) => {
             res.send(result)
         }
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
 }
 
@@ -146,21 +217,24 @@ const deleteStudentsByClass = async (req, res) => {
             res.send(result)
         }
     } catch (error) {
-        res.status(500).json(err);
+        res.status(500).json(error);
     }
 }
 
 const updateStudent = async (req, res) => {
     try {
-        if (req.body.password) {
-            const salt = await bcrypt.genSalt(10)
-            res.body.password = await bcrypt.hash(res.body.password, salt)
-        }
+        const fields = { ...req.body };
+        delete fields.password;
+        delete fields.email;
+        delete fields.role;
+        delete fields.school;
         let result = await Student.findByIdAndUpdate(req.params.id,
-            { $set: req.body },
+            { $set: fields },
             { new: true })
 
-        result.password = undefined;
+        if (!result) {
+            return res.status(404).send({ message: 'Student not found' });
+        }
         res.send(result)
     } catch (error) {
         res.status(500).json(error);
@@ -298,7 +372,7 @@ const removeStudentAttendance = async (req, res) => {
 
 module.exports = {
     studentRegister,
-    studentLogIn,
+    adminCreateStudent,
     getStudents,
     getStudentDetail,
     deleteStudents,
